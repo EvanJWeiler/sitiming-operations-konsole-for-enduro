@@ -20,6 +20,11 @@ export interface RacerStatus {
   categoryName: string;
 }
 
+export interface RacerCourseStatus {
+  id: string;
+  racerName: string;
+}
+
 export interface RacerResult {
   id: string;
   bibNumber: number;
@@ -51,4 +56,16 @@ export interface Punch {
   cardNumber: number;
   controlCode: number;
   timeOfDay: Date;
+}
+
+export interface CourseWithControls {
+  id: string;
+  name: string;
+}
+
+export interface CourseStationStatus {
+  id: string;
+  controlCode: number;
+  stationName: string;
+  racersVisited: number;
 }

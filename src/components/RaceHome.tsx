@@ -20,6 +20,7 @@ import {
 } from 'services/LocalStorageService';
 import RaceStatus from './RaceStatus';
 import RaceLeaderboard from './RaceLeaderboard';
+import RaceOnCourse from './RaceOnCourse';
 
 function RaceHome(): React.JSX.Element {
   const [tabState, setTabState] = useState(getTabStateFromStorage());
@@ -123,6 +124,7 @@ function RaceHome(): React.JSX.Element {
           >
             <Tab label="Status" value="status" />
             <Tab label="Leaderboard" value="leaderboard" />
+            <Tab label="On Course (Beta)" value="oncourse" />
           </TabList>
         </Box>
         <TabPanel value="status">
@@ -130,6 +132,9 @@ function RaceHome(): React.JSX.Element {
         </TabPanel>
         <TabPanel value="leaderboard">
           <RaceLeaderboard raceId={listState.selectedRace} />
+        </TabPanel>
+        <TabPanel value="oncourse">
+          <RaceOnCourse raceId={listState.selectedRace} />
         </TabPanel>
       </TabContext>
     </div>

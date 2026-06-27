@@ -40,11 +40,23 @@ export const getCategoryStatusString = (
     return 'N/A';
   }
 
-  let statusString = `${finalDownloads}/${totalRacers} `;
+  let statusString = `${finalDownloads}/${totalRacers}`;
+  let addParen = false;
 
-  if (totalRacers - finalDownloads > 0) statusString += ` (${totalRacers - finalDownloads} outstanding`
-  if (interimDownloads > 0) statusString += `, ${interimDownloads} interim`;
-  if (intermediateDownloads > 0) statusString += `, ${intermediateDownloads} intermediate`;
+  if (totalRacers - finalDownloads > 0) {
+    statusString += ` (${totalRacers - finalDownloads} outstanding`;
+    addParen = true;
+  }
+  if (interimDownloads > 0) {
+    statusString += `, ${interimDownloads} interim`;
+    addParen = true;
+  }
+  if (intermediateDownloads > 0) {
+    statusString += `, ${intermediateDownloads} intermediate`;
+    addParen = true;
+  }
 
-  return statusString + ')';
+  if (addParen) statusString += ')';
+
+  return statusString;
 };

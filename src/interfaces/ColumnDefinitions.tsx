@@ -14,23 +14,44 @@ function getCheckedInIcon(params: GridRenderCellParams) {
     borderRadius: '25%',
   };
 
-  if (params.row.checkedIn) {
+  if (params.row.downloadStatus == 'FINAL') {
     return <Box style={{ ...baseStyle, backgroundColor: 'rgb(0, 200, 0)' }} />;
+  } else if (params.row.downloadStatus == 'INTERMEDIATE') {
+    return <Box style={{ ...baseStyle, backgroundColor: 'rgb(0, 0, 200)' }} />;
   }
 
   return <Box style={{ ...baseStyle, backgroundColor: 'rgb(200, 0, 0)' }} />;
 }
 
 export const CategoryStatusColumns: GridColDef[] = [
-  { field: 'bibNumber', headerName: 'Bib #', width: 110, hideable: false },
-  { field: 'racerName', headerName: 'Name', width: 200, hideable: false },
+  { 
+    field: 'bibNumber',
+    headerName: 'Bib #',
+    width: 110,
+    hideable: false,
+    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.bibNumber 
+  },
+  {
+    field: 'racerName',
+    headerName: 'Name',
+    width: 200,
+    hideable: false,
+    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.racerName
+  },
   {
     field: 'cardNumber',
     headerName: 'Si Card #',
     width: 125,
     hideable: false,
+    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.cardNumber
   },
-  { field: 'teamName', headerName: 'Team Name', width: 300, hideable: false },
+  { 
+    field: 'teamName',
+    headerName: 'Team Name',
+    width: 400,
+    hideable: false,
+    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.teamName
+  },
   {
     field: 'checkedIn',
     headerName: 'Checked In',
@@ -38,7 +59,7 @@ export const CategoryStatusColumns: GridColDef[] = [
     hideable: false,
     renderCell: getCheckedInIcon,
     valueGetter: (params: GridValueGetterParams) => {
-      return params.row.checkedIn;
+      return params.row.downloadStatus;
     },
   },
 ];
@@ -51,7 +72,7 @@ export const RaceStatusColumns: GridColDef[] = [
     width: 300,
     hideable: false,
     valueGetter: (params: GridValueGetterParams) => {
-      return params.row.categoryName;
+      return params.row.racerInfo.categoryName;
     },
   },
 ];

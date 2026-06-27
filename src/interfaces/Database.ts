@@ -5,19 +5,26 @@ export interface Race {
 
 export interface RaceInfo {
   id: string;
-  name: string;
   totalRacers: number;
-  racersOnCourse: number;
+  interimDownloads: number;
+  intermediateDownloads: number;
+  finalDownloads: number;
 }
 
-export interface RacerStatus {
+export interface Racer {
   id: string;
   bibNumber: number;
   racerName: string;
   cardNumber: number;
   teamName: string;
-  checkedIn: boolean;
   categoryName: string;
+  categoryId: string;
+}
+
+export interface RacerStatus {
+  id: string;
+  racerInfo: Racer;
+  downloadStatus: string;
 }
 
 export interface RacerResult {
@@ -28,11 +35,18 @@ export interface RacerResult {
   [stageNumber: number]: number;
 }
 
+export interface Category {
+  id: string;
+  name: string;
+}
+
 export interface CategoryWithStatus {
   id: string;
   name: string;
   totalRacers: number;
-  racersOnCourse: number;
+  interimDownloads: number;
+  intermediateDownloads: number;
+  finalDownloads: number;
 }
 
 export interface Stage {

@@ -13,7 +13,7 @@ import {
 import { RaceStatusColumns } from 'interfaces/ColumnDefinitions';
 import { validate as uuidValidate } from 'uuid';
 import { CategoryWithStatus, RaceInfo, RacerStatus } from 'interfaces/Database';
-import { getCategoryStatus, getCategoryStatusString } from 'util/StatusUtil';
+import { getCategoryStatusIcon, getCategoryStatusString } from 'util/StatusUtil';
 import { DataGrid } from '@mui/x-data-grid';
 import axios from 'config/AxiosConfig';
 import CategoryStatus from './CategoryStatus';
@@ -29,9 +29,10 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
   );
   const [raceInfo, setRaceInfo] = useState<RaceInfo>({
     id: '',
-    name: '',
     totalRacers: 0,
-    racersOnCourse: 0,
+    interimDownloads: 0,
+    intermediateDownloads: 0,
+    finalDownloads: 0
   });
 
   useEffect(() => {
@@ -49,7 +50,7 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
 
     const getCategoryList = () => {
       axios
-        .get(`/categories/status?raceId=${raceId}`)
+        .get(`/categories?raceId=${raceId}`)
         .then((res) => {
           setCategoryList(res.data);
           return res;
@@ -90,17 +91,21 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
           >
             <AccordionSummary expandIcon={<ExpandMoreSharp />}>
               <Box
-                style={getCategoryStatus(
+                style={getCategoryStatusIcon(
                   raceInfo.totalRacers,
-                  raceInfo.racersOnCourse,
+                  raceInfo.interimDownloads,
+                  raceInfo.intermediateDownloads,
+                  raceInfo.finalDownloads
                 )}
               />
-              <Typography>{raceInfo.name}</Typography>
+              <Typography>All Racers</Typography>
               <Chip
                 variant="outlined"
                 label={getCategoryStatusString(
                   raceInfo.totalRacers,
-                  raceInfo.racersOnCourse,
+                  raceInfo.interimDownloads,
+                  raceInfo.intermediateDownloads,
+                  raceInfo.finalDownloads
                 )}
                 style={{
                   height: '25px',

@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { ExpandMoreSharp } from '@mui/icons-material';
 import { CategoryStatusColumns } from 'interfaces/ColumnDefinitions';
-import { getCategoryStatus, getCategoryStatusString } from 'util/StatusUtil';
+import { getCategoryStatusIcon, getCategoryStatusString } from 'util/StatusUtil';
 import axios from 'config/AxiosConfig';
 
 interface CategoryDetailProps {
@@ -25,6 +25,14 @@ function CategoryStatus({
   raceId,
   category,
 }: CategoryDetailProps): React.JSX.Element {
+  const [categoryStatus, setCategoryStatus] = useState<CategoryWithStatus>({
+    id: '',
+    name: '',
+    totalRacers: 0,
+    interimDownloads: 0,
+    intermediateDownloads: 0,
+    finalDownloads: 0
+  });
   const [racerList, setRacerList] = useState<Array<RacerStatus>>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
@@ -42,6 +50,19 @@ function CategoryStatus({
         });
     };
 
+    const getCategoryStatus = () => {
+      axios
+        .get(`/categories/status?raceId=${raceId}&categoryId=${category.id}`)
+        .then((res) => {
+          setCategoryStatus(res.data);
+          return res;
+        })
+        .catch((err) => {
+          throw err;
+        });
+    }
+
+    getCategoryStatus();
     getRacerStatusList();
   }, [raceId, category]);
 
@@ -60,17 +81,21 @@ function CategoryStatus({
           }
         >
           <Box
-            style={getCategoryStatus(
-              category.totalRacers,
-              category.racersOnCourse,
+            style={getCategoryStatusIcon(
+              categoryStatus.totalRacers,
+              categoryStatus.interimDownloads,
+              categoryStatus.intermediateDownloads,
+              categoryStatus.finalDownloads
             )}
           />
           <Typography>{category.name}</Typography>
           <Chip
             variant="outlined"
             label={getCategoryStatusString(
-              category.totalRacers,
-              category.racersOnCourse,
+              categoryStatus.totalRacers,
+              categoryStatus.interimDownloads,
+              categoryStatus.intermediateDownloads,
+              categoryStatus.finalDownloads
             )}
             style={{
               height: '25px',

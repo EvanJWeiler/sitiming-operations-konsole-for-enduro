@@ -1,6 +1,8 @@
-export const getCategoryStatus = (
+export const getCategoryStatusIcon = (
   totalRacers: number,
-  racersOnCourse: number,
+  interimDownloads: number,
+  intermediateDownloads: number,
+  finalDownloads: number
 ) => {
   const baseStyle = {
     height: '25px',
@@ -13,11 +15,15 @@ export const getCategoryStatus = (
     return { ...baseStyle, backgroundColor: 'rgb(150, 150, 150)' };
   }
 
-  if (racersOnCourse === 0) {
+  if (finalDownloads === totalRacers) {
     return { ...baseStyle, backgroundColor: 'rgb(0, 200, 0)' };
   }
 
-  if (racersOnCourse === totalRacers) {
+  if (intermediateDownloads === totalRacers || interimDownloads === totalRacers) {
+    return { ...baseStyle, backgroundColor: 'rgb(0, 0, 200)' };
+  }
+
+  if (intermediateDownloads === 0 && interimDownloads === 0 && finalDownloads === 0) {
     return { ...baseStyle, backgroundColor: 'rgb(200, 0, 0)' };
   }
 
@@ -26,11 +32,19 @@ export const getCategoryStatus = (
 
 export const getCategoryStatusString = (
   totalRacers: number,
-  racersOnCourse: number,
+  interimDownloads: number,
+  intermediateDownloads: number,
+  finalDownloads: number
 ) => {
   if (totalRacers === 0) {
     return 'N/A';
   }
 
-  return `${totalRacers - racersOnCourse}/${totalRacers} (${racersOnCourse})`;
+  let statusString = `${finalDownloads}/${totalRacers} `;
+
+  if (totalRacers - finalDownloads > 0) statusString += ` (${totalRacers - finalDownloads} outstanding`
+  if (interimDownloads > 0) statusString += `, ${interimDownloads} interim`;
+  if (intermediateDownloads > 0) statusString += `, ${intermediateDownloads} intermediate`;
+
+  return statusString + ')';
 };

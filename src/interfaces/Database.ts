@@ -59,10 +59,3 @@ export interface CategoryWithStages {
   name: string;
   stageList: Array<Stage>;
 }
-
-export interface Punch {
-  id: string;
-  cardNumber: number;
-  controlCode: number;
-  timeOfDay: Date;
-}

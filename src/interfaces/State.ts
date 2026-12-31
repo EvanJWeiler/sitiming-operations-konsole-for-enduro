@@ -1,22 +1,6 @@
-import { Race, RacerStatus, CategoryWithStatus } from './Database';
-import { Results } from './Schema';
-
-export interface SnackbarState {
-  isOpen: boolean;
-  severity: 'success' | 'error' | 'warning' | 'info';
-  message: string;
-}
-
-export interface RaceInfoState {
-  categoryList: CategoryWithStatus[];
-  racerList: RacerStatus[];
-}
+import { Race } from './Database';
 
 export interface ListState {
   raceList: Race[];
   selectedRace: string;
-}
-
-export interface ResultState {
-  results: Results;
 }

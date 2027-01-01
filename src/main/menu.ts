@@ -11,6 +11,24 @@ interface DarwinMenuItemConstructorOptions extends MenuItemConstructorOptions {
   submenu?: DarwinMenuItemConstructorOptions[] | Menu;
 }
 
+const REPO_URL =
+  'https://github.com/EvanJWeiler/sitiming-operations-konsole-for-enduro';
+
+const HELP_ITEMS: MenuItemConstructorOptions[] = [
+  {
+    label: 'S.T.O.K.E. on GitHub',
+    click() {
+      shell.openExternal(REPO_URL);
+    },
+  },
+  {
+    label: 'Report an Issue',
+    click() {
+      shell.openExternal(`${REPO_URL}/issues`);
+    },
+  },
+];
+
 export default class MenuBuilder {
   mainWindow: BrowserWindow;
 
@@ -54,17 +72,17 @@ export default class MenuBuilder {
 
   buildDarwinTemplate(): MenuItemConstructorOptions[] {
     const subMenuAbout: DarwinMenuItemConstructorOptions = {
-      label: 'Electron',
+      label: 'S.T.O.K.E.',
       submenu: [
         {
-          label: 'About ElectronReact',
+          label: 'About S.T.O.K.E.',
           selector: 'orderFrontStandardAboutPanel:',
         },
         { type: 'separator' },
         { label: 'Services', submenu: [] },
         { type: 'separator' },
         {
-          label: 'Hide ElectronReact',
+          label: 'Hide S.T.O.K.E.',
           accelerator: 'Command+H',
           selector: 'hide:',
         },
@@ -153,34 +171,7 @@ export default class MenuBuilder {
     };
     const subMenuHelp: MenuItemConstructorOptions = {
       label: 'Help',
-      submenu: [
-        {
-          label: 'Learn More',
-          click() {
-            shell.openExternal('https://electronjs.org');
-          },
-        },
-        {
-          label: 'Documentation',
-          click() {
-            shell.openExternal(
-              'https://github.com/electron/electron/tree/main/docs#readme',
-            );
-          },
-        },
-        {
-          label: 'Community Discussions',
-          click() {
-            shell.openExternal('https://www.electronjs.org/community');
-          },
-        },
-        {
-          label: 'Search Issues',
-          click() {
-            shell.openExternal('https://github.com/electron/electron/issues');
-          },
-        },
-      ],
+      submenu: HELP_ITEMS,
     };
 
     const subMenuView =
@@ -197,10 +188,6 @@ export default class MenuBuilder {
       {
         label: '&File',
         submenu: [
-          {
-            label: '&Open',
-            accelerator: 'Ctrl+O',
-          },
           {
             label: '&Close',
             accelerator: 'Ctrl+W',
@@ -254,34 +241,7 @@ export default class MenuBuilder {
       },
       {
         label: 'Help',
-        submenu: [
-          {
-            label: 'Learn More',
-            click() {
-              shell.openExternal('https://electronjs.org');
-            },
-          },
-          {
-            label: 'Documentation',
-            click() {
-              shell.openExternal(
-                'https://github.com/electron/electron/tree/main/docs#readme',
-              );
-            },
-          },
-          {
-            label: 'Community Discussions',
-            click() {
-              shell.openExternal('https://www.electronjs.org/community');
-            },
-          },
-          {
-            label: 'Search Issues',
-            click() {
-              shell.openExternal('https://github.com/electron/electron/issues');
-            },
-          },
-        ],
+        submenu: HELP_ITEMS,
       },
     ];
 

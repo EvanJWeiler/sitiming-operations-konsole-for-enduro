@@ -35,35 +35,31 @@ function CategoryStatus({
   });
   const [racerList, setRacerList] = useState<Array<RacerStatus>>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
-    const getRacerStatusList = () => {
-      axios
-        .get(`/racers/status?raceId=${raceId}&categoryId=${category.id}`)
-        .then((res) => {
-          setRacerList(res.data);
-          setIsLoaded(true);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
+    let isStale = false;
+    const query = `raceId=${raceId}&categoryId=${category.id}`;
+
+    Promise.all([
+      axios.get(`/racers/status?${query}`),
+      axios.get(`/categories/status?${query}`),
+    ])
+      .then(([racers, status]) => {
+        if (isStale) return null;
+        setRacerList(racers.data);
+        setCategoryStatus(status.data);
+        setIsLoaded(true);
+        setHasError(false);
+        return null;
+      })
+      .catch(() => {
+        if (!isStale) setHasError(true);
+      });
+
+    return () => {
+      isStale = true;
     };
-
-    const getCategoryStatus = () => {
-      axios
-        .get(`/categories/status?raceId=${raceId}&categoryId=${category.id}`)
-        .then((res) => {
-          setCategoryStatus(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    }
-
-    getCategoryStatus();
-    getRacerStatusList();
   }, [raceId, category]);
 
   return (
@@ -77,7 +73,11 @@ function CategoryStatus({
       >
         <AccordionSummary
           expandIcon={
-            isLoaded ? <ExpandMoreSharp /> : <CircularProgress size="1.5rem" />
+            isLoaded || hasError ? (
+              <ExpandMoreSharp />
+            ) : (
+              <CircularProgress size="1.5rem" />
+            )
           }
         >
           <Box
@@ -89,22 +89,39 @@ function CategoryStatus({
             )}
           />
           <Typography>{category.name}</Typography>
-          <Chip
-            variant="outlined"
-            label={getCategoryStatusString(
-              categoryStatus.totalRacers,
-              categoryStatus.interimDownloads,
-              categoryStatus.intermediateDownloads,
-              categoryStatus.finalDownloads
-            )}
-            style={{
-              height: '25px',
-              marginLeft: '10px',
-            }}
-          />
+          {isLoaded && (
+            <Chip
+              variant="outlined"
+              label={getCategoryStatusString(
+                categoryStatus.totalRacers,
+                categoryStatus.interimDownloads,
+                categoryStatus.intermediateDownloads,
+                categoryStatus.finalDownloads
+              )}
+              style={{
+                height: '25px',
+                marginLeft: '10px',
+              }}
+            />
+          )}
+          {hasError && (
+            <Chip
+              color="error"
+              label={isLoaded ? "Couldn't refresh" : "Couldn't load"}
+              style={{
+                height: '25px',
+                marginLeft: '10px',
+              }}
+            />
+          )}
         </AccordionSummary>
         <AccordionDetails>
-          {!isLoaded && <CircularProgress size="2rem" />}
+          {!isLoaded && !hasError && <CircularProgress size="2rem" />}
+          {!isLoaded && hasError && (
+            <Typography>
+              This category couldn&apos;t be loaded. Press Refresh to try again.
+            </Typography>
+          )}
           {isLoaded && (
             <DataGrid
               density="compact"

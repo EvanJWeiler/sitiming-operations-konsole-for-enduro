@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Refresh } from '@mui/icons-material';
 import {
+  Alert,
   Tab,
   Box,
   FormControl,
@@ -12,6 +13,7 @@ import {
 import { LoadingButton, TabContext, TabList, TabPanel } from '@mui/lab';
 import { ListState } from 'interfaces/State';
 import axios from 'config/AxiosConfig';
+import getLoadErrorMessage from 'util/ErrorUtil';
 import {
   getListStateFromStorage,
   getTabStateFromStorage,
@@ -24,39 +26,37 @@ import RaceLeaderboard from './RaceLeaderboard';
 function RaceHome(): React.JSX.Element {
   const [tabState, setTabState] = useState(getTabStateFromStorage());
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const [listState, setListState] = useState<ListState>(
     getListStateFromStorage(),
   );
 
-  const getRaceList = () => {
-    axios
-      .get('/races')
-      .then((res) => {
-        setListState({ ...listState, raceList: res.data });
-        setIsRefreshing(false);
-        return res;
-      })
-      .catch((err) => {
-        throw err;
-      });
+  const getRaceList = async (): Promise<boolean> => {
+    try {
+      const res = await axios.get('/races');
+      setListState((prev) => ({ ...prev, raceList: res.data }));
+      setErrorMessage('');
+      return true;
+    } catch (err) {
+      setErrorMessage(getLoadErrorMessage(err));
+      return false;
+    }
   };
 
   function handleRaceSelect(event: SelectChangeEvent) {
     const selectedRace = event.target.value;
 
-    setListState({ ...listState, selectedRace });
+    setListState((prev) => ({ ...prev, selectedRace }));
   }
 
-  function handleRefresh() {
+  async function handleRefresh() {
     setIsRefreshing(true);
 
-    // refresh by setting list state to empty list and dummy uuid, then re-fetch
-    setListState({
-      raceList: [],
-      selectedRace: 'c5f410d8-c549-4c79-a56e-702943b73f02',
-    });
+    // a new refreshKey tells the selected race's tabs to re-fetch their data
+    if (await getRaceList()) setRefreshKey((prev) => prev + 1);
 
-    getRaceList();
+    setIsRefreshing(false);
   }
 
   useEffect(() => {
@@ -114,6 +114,11 @@ function RaceHome(): React.JSX.Element {
           Refresh
         </LoadingButton>
       </Box>
+      {errorMessage && (
+        <Alert severity="error" style={{ marginTop: '10px' }}>
+          {errorMessage}
+        </Alert>
+      )}
       <TabContext value={tabState}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <TabList
@@ -126,10 +131,18 @@ function RaceHome(): React.JSX.Element {
           </TabList>
         </Box>
         <TabPanel value="status">
-          <RaceStatus raceId={listState.selectedRace} />
+          <RaceStatus
+            key={listState.selectedRace}
+            raceId={listState.selectedRace}
+            refreshKey={refreshKey}
+          />
         </TabPanel>
         <TabPanel value="leaderboard">
-          <RaceLeaderboard raceId={listState.selectedRace} />
+          <RaceLeaderboard
+            key={listState.selectedRace}
+            raceId={listState.selectedRace}
+            refreshKey={refreshKey}
+          />
         </TabPanel>
       </TabContext>
     </div>

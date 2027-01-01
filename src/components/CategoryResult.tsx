@@ -5,6 +5,7 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Chip,
   CircularProgress,
   Divider,
   Typography,
@@ -25,22 +26,27 @@ function CategoryResult({
 }: CategoryDetailProps): React.JSX.Element {
   const [racerList, setRacerList] = useState<Array<RacerResult>>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
-    const getRacerStatusList = () => {
-      axios
-        .get(`/racers/results?raceId=${raceId}&categoryId=${category.id}`)
-        .then((res) => {
-          setIsLoaded(true);
-          setRacerList(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    };
+    let isStale = false;
 
-    getRacerStatusList();
+    axios
+      .get(`/racers/results?raceId=${raceId}&categoryId=${category.id}`)
+      .then((res) => {
+        if (isStale) return null;
+        setRacerList(res.data);
+        setIsLoaded(true);
+        setHasError(false);
+        return null;
+      })
+      .catch(() => {
+        if (!isStale) setHasError(true);
+      });
+
+    return () => {
+      isStale = true;
+    };
   }, [raceId, category]);
 
   return (
@@ -54,13 +60,32 @@ function CategoryResult({
       >
         <AccordionSummary
           expandIcon={
-            isLoaded ? <ExpandMoreSharp /> : <CircularProgress size="1.5rem" />
+            isLoaded || hasError ? (
+              <ExpandMoreSharp />
+            ) : (
+              <CircularProgress size="1.5rem" />
+            )
           }
         >
           <Typography>{category.name}</Typography>
+          {hasError && (
+            <Chip
+              color="error"
+              label={isLoaded ? "Couldn't refresh" : "Couldn't load"}
+              style={{
+                height: '25px',
+                marginLeft: '10px',
+              }}
+            />
+          )}
         </AccordionSummary>
         <AccordionDetails>
-          {!isLoaded && <CircularProgress size="2rem" />}
+          {!isLoaded && !hasError && <CircularProgress size="2rem" />}
+          {!isLoaded && hasError && (
+            <Typography>
+              This category couldn&apos;t be loaded. Press Refresh to try again.
+            </Typography>
+          )}
           {isLoaded && (
             <DataGrid
               density="compact"

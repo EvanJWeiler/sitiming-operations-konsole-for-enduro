@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ExpandMoreSharp } from '@mui/icons-material';
 import {
+  Alert,
   Accordion,
   AccordionDetails,
   AccordionSummary,
@@ -9,20 +10,29 @@ import {
   Typography,
   Box,
   Chip,
+  CircularProgress,
 } from '@mui/material';
 import { RaceStatusColumns } from 'interfaces/ColumnDefinitions';
 import { validate as uuidValidate } from 'uuid';
 import { CategoryWithStatus, RaceInfo, RacerStatus } from 'interfaces/Database';
-import { getCategoryStatusIcon, getCategoryStatusString } from 'util/StatusUtil';
+import {
+  getCategoryStatusIcon,
+  getCategoryStatusString,
+} from 'util/StatusUtil';
 import { DataGrid } from '@mui/x-data-grid';
 import axios from 'config/AxiosConfig';
+import getLoadErrorMessage from 'util/ErrorUtil';
 import CategoryStatus from './CategoryStatus';
 
 interface RaceStatusProps {
   raceId: string;
+  refreshKey: number;
 }
 
-function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
+function RaceStatus({
+  raceId,
+  refreshKey,
+}: RaceStatusProps): React.JSX.Element {
   const [racerList, setRacerList] = useState<Array<RacerStatus>>([]);
   const [categoryList, setCategoryList] = useState<Array<CategoryWithStatus>>(
     [],
@@ -32,55 +42,45 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
     totalRacers: 0,
     interimDownloads: 0,
     intermediateDownloads: 0,
-    finalDownloads: 0
+    finalDownloads: 0,
   });
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
-    const getRacerList = () => {
-      axios
-        .get(`/racers/status?raceId=${raceId}`)
-        .then((res) => {
-          setRacerList(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    };
+    if (!uuidValidate(raceId)) return undefined;
 
-    const getCategoryList = () => {
-      axios
-        .get(`/categories?raceId=${raceId}`)
-        .then((res) => {
-          setCategoryList(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    };
+    let isStale = false;
 
-    const getRaceInfo = () => {
-      axios
-        .get(`/races/info?raceId=${raceId}`)
-        .then((res) => {
-          setRaceInfo(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    };
+    Promise.all([
+      axios.get(`/racers/status?raceId=${raceId}`),
+      axios.get(`/categories?raceId=${raceId}`),
+      axios.get(`/races/info?raceId=${raceId}`),
+    ])
+      .then(([racers, categories, info]) => {
+        if (isStale) return null;
+        setRacerList(racers.data);
+        setCategoryList(categories.data);
+        setRaceInfo(info.data);
+        setIsLoaded(true);
+        setErrorMessage('');
+        return null;
+      })
+      .catch((err) => {
+        if (!isStale) setErrorMessage(getLoadErrorMessage(err));
+      });
 
-    if (uuidValidate(raceId)) {
-      getRacerList();
-      getCategoryList();
-      getRaceInfo();
-    }
-  }, [raceId]);
+    return () => {
+      isStale = true;
+    };
+  }, [raceId, refreshKey]);
 
   return (
     <div>
+      {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+      {!isLoaded && !errorMessage && uuidValidate(raceId) && (
+        <CircularProgress size="2rem" />
+      )}
       {categoryList.length !== 0 && (
         <List>
           <Accordion
@@ -95,7 +95,7 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
                   raceInfo.totalRacers,
                   raceInfo.interimDownloads,
                   raceInfo.intermediateDownloads,
-                  raceInfo.finalDownloads
+                  raceInfo.finalDownloads,
                 )}
               />
               <Typography>All Racers</Typography>
@@ -105,7 +105,7 @@ function RaceStatus({ raceId }: RaceStatusProps): React.JSX.Element {
                   raceInfo.totalRacers,
                   raceInfo.interimDownloads,
                   raceInfo.intermediateDownloads,
-                  raceInfo.finalDownloads
+                  raceInfo.finalDownloads,
                 )}
                 style={{
                   height: '25px',

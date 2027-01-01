@@ -1,39 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { validate as uuidValidate } from 'uuid';
 import { CategoryWithStages } from 'interfaces/Database';
-import { List } from '@mui/material';
+import { Alert, CircularProgress, List } from '@mui/material';
 import axios from 'config/AxiosConfig';
 import { LeaderboardColumns } from 'interfaces/ColumnDefinitions';
 import { GridValueGetterParams } from '@mui/x-data-grid';
+import getLoadErrorMessage from 'util/ErrorUtil';
 import getFormattedTime from 'util/ResultsUtil';
 import CategoryResult from './CategoryResult';
 
 interface RaceLeaderboardProps {
   raceId: string;
+  refreshKey: number;
 }
 
-function RaceLeaderboard({ raceId }: RaceLeaderboardProps): React.JSX.Element {
+function RaceLeaderboard({
+  raceId,
+  refreshKey,
+}: RaceLeaderboardProps): React.JSX.Element {
   const [categoryList, setCategoryList] = useState<Array<CategoryWithStages>>(
     [],
   );
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
-    const getCategoryList = () => {
-      axios
-        .get(`/categories/stages?raceId=${raceId}`)
-        .then((res) => {
-          setCategoryList(res.data);
-          return res;
-        })
-        .catch((err) => {
-          throw err;
-        });
-    };
+    if (!uuidValidate(raceId)) return undefined;
 
-    if (uuidValidate(raceId)) {
-      getCategoryList();
-    }
-  }, [raceId]);
+    let isStale = false;
+
+    axios
+      .get(`/categories/stages?raceId=${raceId}`)
+      .then((res) => {
+        if (isStale) return null;
+        setCategoryList(res.data);
+        setIsLoaded(true);
+        setErrorMessage('');
+        return null;
+      })
+      .catch((err) => {
+        if (!isStale) setErrorMessage(getLoadErrorMessage(err));
+      });
+
+    return () => {
+      isStale = true;
+    };
+  }, [raceId, refreshKey]);
 
   const generateLeaderboardColumns = (category: CategoryWithStages) => {
     const columns = [...LeaderboardColumns];
@@ -62,6 +74,10 @@ function RaceLeaderboard({ raceId }: RaceLeaderboardProps): React.JSX.Element {
 
   return (
     <div>
+      {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+      {!isLoaded && !errorMessage && uuidValidate(raceId) && (
+        <CircularProgress size="2rem" />
+      )}
       {categoryList.length !== 0 && (
         <List>
           {categoryList.map((category) => (

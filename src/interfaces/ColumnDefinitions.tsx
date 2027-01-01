@@ -6,60 +6,68 @@ import {
 } from '@mui/x-data-grid';
 import DNF_TIMER_VALUE from 'util/Constants';
 import getFormattedTime from 'util/ResultsUtil';
+import { getDownloadStatusDisplay } from 'util/StatusUtil';
 
-function getCheckedInIcon(params: GridRenderCellParams) {
-  const baseStyle = {
-    height: '20px',
-    width: '20px',
-    borderRadius: '25%',
-  };
+function renderDownloadStatus(params: GridRenderCellParams) {
+  const { label, color } = getDownloadStatusDisplay(params.row.downloadStatus);
 
-  if (params.row.downloadStatus == 'FINAL') {
-    return <Box style={{ ...baseStyle, backgroundColor: 'rgb(0, 200, 0)' }} />;
-  } else if (params.row.downloadStatus == 'INTERMEDIATE') {
-    return <Box style={{ ...baseStyle, backgroundColor: 'rgb(0, 0, 200)' }} />;
-  }
-
-  return <Box style={{ ...baseStyle, backgroundColor: 'rgb(200, 0, 0)' }} />;
+  return (
+    <>
+      <Box
+        style={{
+          height: '20px',
+          width: '20px',
+          borderRadius: '25%',
+          marginRight: '8px',
+          backgroundColor: color,
+        }}
+      />
+      {label}
+    </>
+  );
 }
 
 export const CategoryStatusColumns: GridColDef[] = [
-  { 
+  {
     field: 'bibNumber',
     headerName: 'Bib #',
     width: 110,
     hideable: false,
-    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.bibNumber 
+    valueGetter: (params: GridValueGetterParams) =>
+      params.row.racerInfo.bibNumber,
   },
   {
     field: 'racerName',
     headerName: 'Name',
     width: 200,
     hideable: false,
-    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.racerName
+    valueGetter: (params: GridValueGetterParams) =>
+      params.row.racerInfo.racerName,
   },
   {
     field: 'cardNumber',
     headerName: 'Si Card #',
     width: 125,
     hideable: false,
-    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.cardNumber
+    valueGetter: (params: GridValueGetterParams) =>
+      params.row.racerInfo.cardNumber,
   },
-  { 
+  {
     field: 'teamName',
     headerName: 'Team Name',
     width: 400,
     hideable: false,
-    valueGetter: (params: GridValueGetterParams) => params.row.racerInfo.teamName
+    valueGetter: (params: GridValueGetterParams) =>
+      params.row.racerInfo.teamName,
   },
   {
     field: 'checkedIn',
     headerName: 'Checked In',
     width: 150,
     hideable: false,
-    renderCell: getCheckedInIcon,
+    renderCell: renderDownloadStatus,
     valueGetter: (params: GridValueGetterParams) => {
-      return params.row.downloadStatus;
+      return getDownloadStatusDisplay(params.row.downloadStatus).label;
     },
   },
 ];

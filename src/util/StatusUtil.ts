@@ -1,3 +1,23 @@
+const STATUS_COLORS = {
+  none: 'rgb(200, 0, 0)',
+  interim: 'rgb(255, 140, 0)',
+  intermediate: 'rgb(0, 0, 200)',
+  final: 'rgb(0, 200, 0)',
+};
+
+export const getDownloadStatusDisplay = (downloadStatus: string) => {
+  switch (downloadStatus) {
+    case 'FINAL':
+      return { label: 'Final', color: STATUS_COLORS.final };
+    case 'INTERMEDIATE':
+      return { label: 'Intermediate', color: STATUS_COLORS.intermediate };
+    case 'INTERIM':
+      return { label: 'Interim', color: STATUS_COLORS.interim };
+    default:
+      return { label: 'None', color: STATUS_COLORS.none };
+  }
+};
+
 export const getCategoryStatusIcon = (
   totalRacers: number,
   interimDownloads: number,
@@ -16,15 +36,19 @@ export const getCategoryStatusIcon = (
   }
 
   if (finalDownloads === totalRacers) {
-    return { ...baseStyle, backgroundColor: 'rgb(0, 200, 0)' };
+    return { ...baseStyle, backgroundColor: STATUS_COLORS.final };
   }
 
-  if (intermediateDownloads === totalRacers || interimDownloads === totalRacers) {
-    return { ...baseStyle, backgroundColor: 'rgb(0, 0, 200)' };
+  if (intermediateDownloads === totalRacers) {
+    return { ...baseStyle, backgroundColor: STATUS_COLORS.intermediate };
+  }
+
+  if (interimDownloads === totalRacers) {
+    return { ...baseStyle, backgroundColor: STATUS_COLORS.interim };
   }
 
   if (intermediateDownloads === 0 && interimDownloads === 0 && finalDownloads === 0) {
-    return { ...baseStyle, backgroundColor: 'rgb(200, 0, 0)' };
+    return { ...baseStyle, backgroundColor: STATUS_COLORS.none };
   }
 
   return { ...baseStyle, backgroundColor: 'rgb(220, 220, 0)' };
